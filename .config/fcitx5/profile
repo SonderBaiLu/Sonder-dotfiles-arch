@@ -4,15 +4,21 @@ Name="分组 1"
 # Layout
 Default Layout=cn
 # Default Input Method
-DefaultIM=keyboard-us
+DefaultIM=wetypex
 
 [Groups/0/Items/0]
+# Name
+Name=wetypex
+# Layout
+# Layout=
+
+[Groups/0/Items/1]
 # Name
 Name=rime
 # Layout
 # Layout=
 
-[Groups/0/Items/1]
+[Groups/0/Items/2]
 # Name
 Name=keyboard-us
 # Layout
@@ -20,4 +26,3 @@ Name=keyboard-us
 
 [GroupOrder]
 0="分组 1"
-

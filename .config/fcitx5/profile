@@ -8,21 +8,22 @@ DefaultIM=wetypex
 
 [Groups/0/Items/0]
 # Name
-Name=wetypex
+Name=rime
 # Layout
 # Layout=
 
 [Groups/0/Items/1]
 # Name
-Name=rime
+Name=keyboard-us
 # Layout
 # Layout=
 
 [Groups/0/Items/2]
 # Name
-Name=keyboard-us
+Name=wetypex
 # Layout
 # Layout=
 
 [GroupOrder]
 0="分组 1"
+

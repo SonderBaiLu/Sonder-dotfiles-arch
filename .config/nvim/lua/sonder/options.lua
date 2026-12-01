@@ -63,7 +63,7 @@ opt.winborder = "rounded"
 vim.g.sonder_nerd_font = vim.env.SONDER_NERD_FONT ~= "0"
 local icons = vim.g.sonder_nerd_font and { "󰅗", "󰀧", "󰬐", "󰞋" } or { "E", "W", "I", "H" }
 vim.diagnostic.config({
-  virtual_text = false, virtual_lines = { current_line = true }, underline = true,
+  virtual_text = false, virtual_lines = false, underline = true,
   signs = { text = icons }, severity_sort = true, update_in_insert = false,
 })
 

@@ -3,25 +3,24 @@ local icons = vim.g.sonder_nerd_font
 local glass = vim.env.SONDER_GLASS == "1" -- 默认实色；显式设为 1 时才沿用终端底色。
 
 local function apply_theme()
-  -- 编辑区使用 Mocha 底色，侧栏略深，浮窗略亮；边界和光标行只提供轻微对比。
-  require("catppuccin").setup({
-    flavour = "mocha",
-    transparent_background = glass,
-    float = { transparent = false, solid = false },
-    custom_highlights = function(c)
-      return {
-        SnacksPicker = { fg = c.text, bg = c.mantle },
-        SnacksPickerBorder = { fg = c.surface2, bg = c.mantle },
-        SnacksPickerTitle = { fg = c.lavender, bg = c.mantle, bold = true },
-        NormalFloat = { fg = c.text, bg = "#242436" },
-        FloatBorder = { fg = c.surface2, bg = "#242436" },
-        WhichKeyNormal = { link = "NormalFloat" }, WhichKeyBorder = { link = "FloatBorder" },
-        CursorLine = { bg = "#29293b" }, ColorColumn = { bg = "#252536" },
-        Comment = { fg = c.overlay1, italic = true },
-      }
+  -- 编辑区使用夜蓝底色，侧栏略深，浮窗略亮；边界和光标行只提供轻微对比。
+  require("tokyonight").setup({
+    style = "night",
+    transparent = glass,
+    on_highlights = function(hl, c)
+      hl.SnacksPicker = { fg = c.fg, bg = c.bg_dark }
+      hl.SnacksPickerBorder = { fg = c.bg_highlight, bg = c.bg_dark }
+      hl.SnacksPickerTitle = { fg = c.blue, bg = c.bg_dark, bold = true }
+      hl.NormalFloat = { fg = c.fg, bg = c.bg_float }
+      hl.FloatBorder = { fg = c.bg_highlight, bg = c.bg_float }
+      hl.WhichKeyNormal = { link = "NormalFloat" }
+      hl.WhichKeyBorder = { link = "FloatBorder" }
+      hl.CursorLine = { bg = "#1f2335" }
+      hl.ColorColumn = { bg = "#1f2335" }
+      hl.Comment = { fg = c.comment, italic = true }
     end,
   })
-  vim.cmd.colorscheme("catppuccin-mocha")
+  vim.cmd.colorscheme("tokyonight")
 end
 
 -- 用当前文件查找项目根目录；独立文件使用其所在目录，空缓冲区从当前工作目录开始。
@@ -63,7 +62,7 @@ return {
   -- Snacks 文件树和状态栏按需读取扩展名图标，Rust、Vue、Markdown 等各有标记。
   { "nvim-tree/nvim-web-devicons", lazy = true },
   {
-    "catppuccin/nvim", name = "catppuccin", priority = 1000, lazy = false,
+    "folke/tokyonight.nvim", priority = 1000, lazy = false,
     config = apply_theme,
     keys = {
       { "<leader>tg", function()

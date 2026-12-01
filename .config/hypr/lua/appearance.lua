@@ -55,8 +55,8 @@ hl.config({
 
 		blur = {
 			enabled = true,
-			size = 1, -- 模糊内核大小
-			passes = 2, -- 模糊通道数
+			size = 4, -- 模糊内核大小
+			passes = 3, -- 模糊通道数
 			new_optimizations = true, -- 启用新版模糊优化
 			xray = true, -- 穿透模糊
 			ignore_opacity = true, -- 忽略窗口透明度

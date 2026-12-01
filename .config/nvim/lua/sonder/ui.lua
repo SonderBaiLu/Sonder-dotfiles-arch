@@ -1,6 +1,6 @@
 -- 图标随编辑器总开关切换，文件树、状态栏与快捷键提示共用所选字体。
 local icons = vim.g.sonder_nerd_font
-local glass = vim.env.SONDER_GLASS == "1" -- 默认实色；显式设为 1 时才沿用终端底色。
+local glass = vim.env.SONDER_GLASS ~= "0" -- 默认沿用终端底色，终端透明时整窗一致；设 0 恢复实色。
 
 local function apply_theme()
   -- 编辑区使用夜蓝底色，侧栏略深，浮窗略亮；边界和光标行只提供轻微对比。

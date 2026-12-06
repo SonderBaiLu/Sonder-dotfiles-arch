@@ -22,6 +22,6 @@ require("noctalia").apply_theme()
 -- 用 dofile 按路径执行：require 只接受模块名，不会加载绝对路径
 dofile("/usr/share/fcitx5-wetypex/hyprland.lua")
 
--- >>> HYPRLAND VISUAL EDITOR (HVE) <<<
-pcall(function() dofile(os.getenv("HOME") .. "/.cache/noctalia/HVE/overlay.lua") end)
--- <<< HYPRLAND VISUAL EDITOR (HVE) <<<
+-- HVE overlay 已移除：插件未启用时它会留下「禁用全部动画」的重置覆盖，
+-- 把上面五套动效里的开窗/关窗等叶子全部覆盖成 enabled=false。
+-- 以后真要使用 HVE，在面板里应用预设时插件会自动重新追加加载行。

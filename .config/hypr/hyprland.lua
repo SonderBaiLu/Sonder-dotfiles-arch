@@ -19,7 +19,8 @@ require("noctalia").apply_theme()
 
 
 -- WeTypeX：设置 / 隔空传送 / 问 AI 窗口浮动居中
-require("/usr/share/fcitx5-wetypex/hyprland.lua")
+-- 用 dofile 按路径执行：require 只接受模块名，不会加载绝对路径
+dofile("/usr/share/fcitx5-wetypex/hyprland.lua")
 
 -- >>> HYPRLAND VISUAL EDITOR (HVE) <<<
 pcall(function() dofile(os.getenv("HOME") .. "/.cache/noctalia/HVE/overlay.lua") end)

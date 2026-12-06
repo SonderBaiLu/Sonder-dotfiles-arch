@@ -1,11 +1,11 @@
--- 动效方案：veil（淡入淡出）。
--- 以透明度变化为主：窗口 slidefade、工作区与图层直接交叉淡入淡出（style=fade，无位移）。
--- 是这套里唯一「几乎不动只淡变」的方案，最安静。
--- 覆盖全部可配 leaf：淡变家族与窗口开合都走同一套柔和曲线，全程无突兀明暗跳变。
+-- 动效方案：veil（溶解）。
+-- 五套里唯一「不滑动」的一套（0.3s 级）：工作区与图层用 fade 直接交叉淡化，
+-- 窗口不能纯 fade，改用 popin 98%/99% 的极小缩放配合淡入淡出，几乎只剩透明度变化。
+-- 观感最安静，适合不想看到任何位移的场合；与 snap/flow/drop 的滑动形成对比。
 
 local M = {}
 
-local WINDOWS = { "windows", "windowsIn", "windowsMove" }
+local WINDOWS = { "windows", "windowsIn" }
 local WORKSPACES = { "workspaces", "workspacesIn", "specialWorkspace", "specialWorkspaceIn" }
 local LAYERS = { "layers", "layersIn" }
 local FADES = {
@@ -32,25 +32,25 @@ local function set(leaves, speed, curve, style)
 end
 
 function M.apply()
-	-- 淡入曲线（ease-in-out cubic）：柔和渐显。
-	hl.curve("veilIn", { type = "bezier", points = { { 0.645, 0.045 }, { 0.355, 1 } } })
-	-- 淡出曲线（ease-out quad）：平缓渐隐。
+	-- 平缓的 ease-out quad：透明度变化均匀，不抢注意力。
+	hl.curve("veilIn", { type = "bezier", points = { { 0.25, 0.46 }, { 0.45, 0.94 } } })
 	hl.curve("veilOut", { type = "bezier", points = { { 0.25, 0.46 }, { 0.45, 0.94 } } })
 	-- 直线：边框用。
 	hl.curve("flat", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 
-	set(WINDOWS, 8, "veilIn", "slidefade")
-	set({ "windowsOut" }, 7, "veilOut", "slidefade")
-	-- 工作区与特殊工作区：纯交叉淡入淡出，没有位移。
-	set(WORKSPACES, 8, "veilIn", "fade")
-	set({ "workspacesOut", "specialWorkspaceOut" }, 8, "veilOut", "fade")
-	-- 图层同样纯淡变，安静不抢戏。
-	set(LAYERS, 8, "veilIn", "fade")
-	set({ "layersOut" }, 7, "veilOut", "fade")
-	set(FADES, 8, "veilOut")
-	set({ "fadeOut", "fadeLayersOut", "fadePopupsOut" }, 7, "veilOut")
-	set(MISC, 8, "veilIn")
-	set({ "border" }, 5, "flat")
+	-- 窗口：缩放幅度压到 1%～2%，视觉上接近纯淡入淡出。
+	set(WINDOWS, 3, "veilIn", "popin 98%")
+	set({ "windowsMove" }, 2, "veilIn", "slidefade")
+	set({ "windowsOut" }, 2, "veilOut", "popin 99%")
+	-- 工作区与图层：真正的纯 fade，没有位移。
+	set(WORKSPACES, 3, "veilIn", "fade")
+	set({ "workspacesOut", "specialWorkspaceOut" }, 3, "veilOut", "fade")
+	set(LAYERS, 3, "veilIn", "fade")
+	set({ "layersOut" }, 2, "veilOut", "fade")
+	set(FADES, 3, "veilOut")
+	set({ "fadeOut", "fadeLayersOut", "fadePopupsOut" }, 2, "veilOut")
+	set(MISC, 3, "veilIn")
+	set({ "border" }, 2, "flat")
 	hl.animation({ leaf = "borderangle", enabled = false })
 end
 

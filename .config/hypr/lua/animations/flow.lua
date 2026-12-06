@@ -1,7 +1,7 @@
 -- 动效方案：flow（流畅）。
--- 五套里时长最长（1.2s 级），窗口与工作区都走滑动 + 淡变，观感最沉稳从容。
--- 曲线用标准 ease-in-out-cubic：起步与收尾都慢、中段才加速，是「柔」的主要来源。
--- 覆盖全部可配 leaf：窗口开合/移动、工作区、特殊工作区、图层、各类淡变、缩放因子、边框。
+-- 五套里节奏最从容的一套，但时长已压到 0.5s 级（不再是旧版的 1.2s）：
+-- 窗口与工作区走 slidefade，先滑到位、同时淡入，收尾干净。
+-- 曲线用标准 ease-in-out cubic：起步与收尾都慢、中段才加速，是「柔」的主要来源。
 
 local M = {}
 
@@ -38,21 +38,21 @@ end
 function M.apply()
 	-- 缓入缓出（cubic）：起步与收尾都慢，中段才加速，过渡最顺。
 	hl.curve("flowInOut", { type = "bezier", points = { { 0.645, 0.045 }, { 0.355, 1 } } })
-	-- 柔和收尾（quad）：用于关窗/淡出，渐隐让位而不突兀。
-	hl.curve("flowOut", { type = "bezier", points = { { 0.25, 0.46 }, { 0.45, 0.94 } } })
+	-- 柔和收尾（cubic ease-out）：用于关窗/淡出，渐隐让位而不突兀。
+	hl.curve("flowOut", { type = "bezier", points = { { 0.215, 0.61 }, { 0.355, 1 } } })
 	-- 直线：边框用，无感。
 	hl.curve("flat", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 
-	set(WINDOWS, 12, "flowInOut", "slidefade")
-	set({ "windowsOut" }, 10, "flowOut", "slidefade")
-	set(WORKSPACES, 12, "flowInOut", "slidefade")
-	set({ "workspacesOut", "specialWorkspaceOut" }, 10, "flowOut", "slidefade")
-	set(LAYERS, 10, "flowInOut", "slidefade")
-	set({ "layersOut" }, 8, "flowOut", "slidefade")
-	set(FADES, 9, "flowOut")
-	set({ "fadeOut", "fadeLayersOut", "fadePopupsOut" }, 8, "flowOut")
-	set(MISC, 10, "flowInOut")
-	set({ "border" }, 6, "flat")
+	set(WINDOWS, 5, "flowInOut", "slidefade")
+	set({ "windowsOut" }, 4, "flowOut", "slidefade")
+	set(WORKSPACES, 5, "flowInOut", "slidefade")
+	set({ "workspacesOut", "specialWorkspaceOut" }, 4, "flowOut", "slidefade")
+	set(LAYERS, 4, "flowInOut", "slidefade")
+	set({ "layersOut" }, 3, "flowOut", "slidefade")
+	set(FADES, 4, "flowOut")
+	set({ "fadeOut", "fadeLayersOut", "fadePopupsOut" }, 3, "flowOut")
+	set(MISC, 4, "flowInOut")
+	set({ "border" }, 3, "flat")
 	hl.animation({ leaf = "borderangle", enabled = false })
 end
 

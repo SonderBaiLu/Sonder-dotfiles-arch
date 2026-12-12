@@ -1,11 +1,13 @@
 [general]
-import = ["~/.config/alacritty/themes/tokyonight-night.toml"]
+import = ["~/.config/alacritty/themes/catppuccin-mocha.toml"]
 
 
 [window]
 dynamic_padding = true
 decorations = "Full"
-opacity = 0.93
+# 接近不透明：只留 4% 透光供 Hyprland 做背景模糊，呈现磨砂质感而不透出清晰壁纸。
+# 完全 0 透明度时窗口背后没有可供模糊的像素，磨砂效果会消失。
+opacity = 0.96
 blur = true
 startup_mode = "Windowed"
 title = "Alacritty终端"

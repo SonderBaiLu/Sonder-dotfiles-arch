@@ -116,7 +116,6 @@ function M.setup_lsp()
       map("K", vim.lsp.buf.hover, "查看符号文档")
       map("<leader>rn", vim.lsp.buf.rename, "重命名符号")
       map("<leader>ca", vim.lsp.buf.code_action, "执行代码操作")
-      map("<leader>df", vim.diagnostic.open_float, "查看当前诊断")
     end,
   })
   vim.api.nvim_create_autocmd("User", {

@@ -1,6 +1,6 @@
 # Sonder Neovim
 
-基于 SonderBaiLu 的 Arch 配置，保留空格前缀、Mocha 配色、Blink 补全和手动格式化。打开编辑器后，依次按 **空格、问号**，输入“格式化”“定义”等中文即可查找当前缓冲区可用的快捷键。停在空格前缀上还会出现分组提示。[上游配置与基准版本](https://github.com/SonderBaiLu/Sonder-dotfiles-arch/tree/409f952524bb64088570920a28cd9fe910eba673/.config/nvim)
+基于 SonderBaiLu 的 Arch 配置，使用 Catppuccin Macchiato、空格前缀、Blink 补全和手动格式化。打开编辑器后，依次按 **空格、问号**，输入“格式化”“定义”等中文即可查找当前缓冲区可用的快捷键。停在空格前缀上还会出现分组提示。[上游配置与基准版本](https://github.com/SonderBaiLu/Sonder-dotfiles-arch/tree/409f952524bb64088570920a28cd9fe910eba673/.config/nvim)
 
 ## 安装
 
@@ -83,10 +83,13 @@ fcitx5-remote -n   # 在中文模式下确认输出为 rime
 | 空格 z a / 空格 z c / 空格 z o | 切换 / 折叠 / 展开光标所在的代码块 |
 | 空格 z M / 空格 z R | 折叠 / 展开当前窗口里的全部代码块（M、R 为大写） |
 | 空格 e / 空格 f f / 空格 f g | 文件树 / 项目文件 / 项目全文搜索 |
+| 空格 t w | 切换工作台。120 列起可同时显示文件树和代码大纲 |
+| 空格 c o | 打开右侧代码大纲，Enter 跳到符号，q 关闭 |
+| 空格 t m | 切换当前 Markdown 的渲染，插入模式显示源码 |
 | 空格 f b / 空格 f o / 空格 f r | 缓冲区 / 最近文件 / 上次搜索 |
 | gd / gr / K | 定义 / 引用 / 悬浮文档 |
 | 空格 r n / 空格 c a / 空格 d f | 重命名 / 代码操作 / 当前诊断 |
-| Ctrl+Space / Ctrl+j、Ctrl+k / Enter | 插入模式呼出补全 / 选择候选 / 接受选中项 |
+| Ctrl+Space / Ctrl+j、Ctrl+k / Enter | 呼出补全或切换候选文档 / 选择候选 / 接受选中项 |
 | Tab / Shift+Tab | 跳转片段占位符，也可在候选间移动 |
 | 空格 f m / 空格 t f | 格式化当前文件 / 切换保存格式化 |
 | 空格 t g | 切换编辑区实色与终端底色 |
@@ -94,13 +97,17 @@ fcitx5-remote -n   # 在中文模式下确认输出为 rime
 | 空格 g g / 空格 h p | Git 面板 / 预览光标处改动块 |
 | 空格 p o / 空格 p c | HTML 项目本机预览 / 关闭预览 |
 
-## Mocha 实色窗口
+选中补全候选后，再按 `Ctrl+Space` 打开或收起文档。
 
-专属窗口在 Windows 与 Arch 共用 **JetBrainsMono Nerd Font Mono**，字号 12 pt。文件树按扩展名显示图标，补全列表用图标区分方法、变量等候选类型。其他终端中直接运行 `nvim` 时，在该终端的字体设置选同一字体。临时使用普通字体时，设 `SONDER_NERD_FONT=0` 后重新启动。编辑区默认使用 Mocha 实色，文件树略深，浮窗略亮。环境变量 `SONDER_GLASS=1` 可让编辑区沿用终端底色，终端窗口本身的不透明度由 Alacritty 控制。
+## Macchiato 工作台
+
+顶部显示打开的文件标签与当前文件路径。工作台左侧是项目文件，右侧是代码大纲。文件树内按 `/` 打开过滤，按 `Esc` 收起，按 `H` 切换隐藏文件，按 `I` 切换被忽略的文件。文件快开从顶部展开。
+
+专属窗口使用 **JetBrainsMono Nerd Font Mono**，字号 12.5 pt，增加少量行距。文件树按扩展名显示图标，补全列表用图标区分方法、变量等候选类型。其他终端中直接运行 `nvim` 时，在该终端的字体设置选同一字体。临时使用普通字体时，设 `SONDER_NERD_FONT=0` 后重新启动。编辑区默认使用 Macchiato 实色。环境变量 `SONDER_GLASS=1` 可让编辑区沿用终端底色，终端窗口本身的不透明度由 Alacritty 控制。
 
 Arch 可运行 `sudo pacman -Syu --needed ttf-jetbrains-mono-nerd alacritty` 安装字体和终端。`fc-match "JetBrainsMono Nerd Font Mono"` 可检查实际匹配的字体。中文正文使用系统的中文回退字体，需要时可安装 `noto-fonts-cjk`。[Arch 字体包](https://archlinux.org/packages/extra/any/ttf-jetbrains-mono-nerd/)
 
-沿用现有配置文件名 `alacritty-glass.toml`，以便已有入口继续加载。窗口使用 100% 不透明度并关闭模糊。Windows 可从开始菜单打开 **Sonder Neovim (Mocha)**，Linux 可使用下方命令。
+沿用配置文件名 `alacritty-glass.toml`，以便已有入口继续加载。窗口使用深色标题栏和 100% 不透明度。平滑光标版 Alacritty 会使用平滑移动，光标形状随 Neovim 模式切换。
 
 ```sh
 # 用专属终端窗口打开当前目录下的项目。

@@ -14,6 +14,8 @@ opt.showmode = false -- 状态栏插件会显示模式
 -- 有系统剪贴板提供程序时才共享寄存器，纯 SSH / 无桌面环境仍可正常复制粘贴。
 if vim.fn.has("clipboard") == 1 then opt.clipboard = "unnamedplus" end
 opt.termguicolors = true
+opt.title = true
+opt.titlestring = "Sonder · Neovim"
 
 -- 缩进
 opt.expandtab = true
@@ -25,9 +27,10 @@ opt.smartindent = true
 -- 显示
 opt.signcolumn = "yes"
 opt.cursorline = true
-opt.colorcolumn = "88" -- 行长度参考线，只做视觉提示，不自动换行
+opt.cursorlineopt = "number" -- 用行号标明光标位置，避免长亮条随光标闪动。
+opt.colorcolumn = ""
 opt.wrap = false
-opt.scrolloff = 8
+opt.scrolloff = 4
 opt.sidescrolloff = 8
 opt.list = true
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
@@ -63,6 +66,7 @@ opt.winborder = "rounded"
 vim.g.sonder_nerd_font = vim.env.SONDER_NERD_FONT ~= "0"
 local icons = vim.g.sonder_nerd_font and { "󰅗", "󰀧", "󰬐", "󰞋" } or { "E", "W", "I", "H" }
 vim.diagnostic.config({
+  -- 光标经过诊断时保持代码行的位置；空格 d f 可打开详情。
   virtual_text = false, virtual_lines = false, underline = true,
   signs = { text = icons }, severity_sort = true, update_in_insert = false,
 })

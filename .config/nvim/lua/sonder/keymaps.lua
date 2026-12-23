@@ -39,6 +39,9 @@ map("n", "<S-h>", "<cmd>bprevious<CR>", { desc = "上一个缓冲区" })
 -- 清除搜索高亮
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "清除搜索高亮" })
 
+-- 也支持独立校验器等非 LSP 来源的诊断。
+map("n", "<leader>df", vim.diagnostic.open_float, { desc = "查看当前诊断" })
+
 -- 拼接行不移动光标
 map("n", "J", "mzJ`z", { desc = "拼接行（保持光标）" })
 

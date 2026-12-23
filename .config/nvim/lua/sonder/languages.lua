@@ -64,12 +64,12 @@ return {
       },
       completion = {
         list = { selection = { preselect = false, auto_insert = false } },
-        -- 图标紧挨候选名称，保留文字类型和来源；普通字体模式会自动隐藏图标列。
-        menu = { border = "rounded", max_height = 12, draw = {
+        -- 先显示候选名称。Ctrl+Space 可按需打开或收起文档。
+        menu = { border = "rounded", max_height = 8, draw = {
           columns = { vim.g.sonder_nerd_font and { "kind_icon", "label", "label_description", gap = 1 }
-            or { "label", "label_description", gap = 1 }, { "kind" }, { "source_name" } },
+            or { "label", "label_description", "kind", gap = 1 } },
         } },
-        documentation = { auto_show = true, auto_show_delay_ms = 200, window = { border = "rounded" } },
+        documentation = { auto_show = false, window = { border = "rounded" } },
       },
       signature = { enabled = true, window = { border = "rounded" } }, -- 输入实参时显示签名。
     },

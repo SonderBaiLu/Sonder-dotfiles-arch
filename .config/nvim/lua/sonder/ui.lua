@@ -1,28 +1,34 @@
 -- 图标随编辑器总开关切换，文件树、状态栏与快捷键提示共用所选字体。
 local icons = vim.g.sonder_nerd_font
-local glass = vim.env.SONDER_GLASS ~= "0" -- 默认沿用终端底色，终端透明时整窗一致；设 0 恢复实色。
+local glass = vim.env.SONDER_GLASS == "1" -- 默认实色；显式设为 1 时才沿用终端底色。
 
 local function apply_theme()
-  -- Catppuccin Mocha 与桌面主题色同源；侧栏和浮窗用 mantle 拉开层次，光标行只做轻微对比。
+  -- 侧栏和浮窗各有底色，光标行、选中项和正文之间保留清楚的层次。
   require("catppuccin").setup({
-    flavour = "mocha",
+    flavour = "macchiato",
     transparent_background = glass,
-    styles = { comments = { "italic" } },
+    float = { transparent = false, solid = false },
+    styles = { comments = {} }, -- 保持中英混排注释的字形规整。
     custom_highlights = function(c)
       return {
         SnacksPicker = { fg = c.text, bg = c.mantle },
+        SnacksPickerListCursorLine = { bg = c.surface0, bold = true },
         SnacksPickerBorder = { fg = c.surface1, bg = c.mantle },
-        SnacksPickerTitle = { fg = c.mauve, bg = c.mantle, bold = true },
+        SnacksPickerTitle = { fg = c.blue, bg = c.mantle, bold = true },
         NormalFloat = { fg = c.text, bg = c.mantle },
         FloatBorder = { fg = c.surface1, bg = c.mantle },
-        WhichKeyNormal = { link = "NormalFloat" },
-        WhichKeyBorder = { link = "FloatBorder" },
-        CursorLine = { bg = c.surface0 },
-        ColorColumn = { bg = c.surface0 },
+        WhichKeyNormal = { link = "NormalFloat" }, WhichKeyBorder = { link = "FloatBorder" },
+        CursorLine = { bg = c.surface0 }, CursorLineNr = { fg = c.blue, bold = true },
+        WinSeparator = { fg = c.surface0 }, EndOfBuffer = { fg = c.base },
+        TabLineFill = { bg = c.crust },
+        SonderPanel = { fg = c.subtext1, bg = c.mantle },
+        SonderPanelEnd = { fg = c.mantle, bg = c.mantle },
+        SonderPanelHeading = { fg = c.blue, bg = c.mantle, bold = true },
+        SnacksIndentScope = { fg = c.surface1 },
       }
     end,
   })
-  vim.cmd.colorscheme("catppuccin")
+  vim.cmd.colorscheme("catppuccin-macchiato")
 end
 
 -- 用当前文件查找项目根目录；独立文件使用其所在目录，空缓冲区从当前工作目录开始。
@@ -60,6 +66,18 @@ local function board()
   return Snacks.picker.keymaps({ title = "快捷键看板", layout = { preset = "select" } })
 end
 
+local quick_files_layout = {
+  preset = "select",
+  layout = { row = 1, width = 0.64, min_width = 40, max_width = 84, height = 9, min_height = 4 },
+}
+
+local function grep_layout()
+  if vim.o.columns >= 108 then
+    return { preset = "default", layout = { width = 0.84, min_width = 0, height = 0.72 } }
+  end
+  return { preset = "vertical", layout = { width = 0.82, min_width = 0, height = 0.68, min_height = 0 } }
+end
+
 return {
   -- Snacks 文件树和状态栏按需读取扩展名图标，Rust、Vue、Markdown 等各有标记。
   { "nvim-tree/nvim-web-devicons", lazy = true },
@@ -78,7 +96,7 @@ return {
     "folke/snacks.nvim", priority = 900, lazy = false,
     opts = {
       bigfile = { enabled = true },    -- 降低大文件的高亮和渲染开销。
-      indent = { enabled = true },     -- 细线标记缩进，便于阅读 Vue 和 YAML 的嵌套结构。
+      indent = { enabled = true, animate = { enabled = false } }, -- 静态缩进线与当前作用域。
       input = { enabled = true },
       notifier = { enabled = true },  -- 一套通知记录，同时承接 vim.notify 和消息历史。
       explorer = { enabled = true },
@@ -96,15 +114,40 @@ return {
           diagnostics = { Error = "E ", Warn = "W ", Hint = "H ", Info = "I " },
         } or nil,
         sources = {
-          explorer = { title = "文件树", hidden = true, exclude = { ".git" } },
+          files = { layout = quick_files_layout },
+          git_files = { layout = quick_files_layout },
+          grep = { layout = grep_layout },
+          git_grep = { layout = grep_layout },
+          explorer = {
+            title = "项目文件",
+            hidden = false,
+            ignored = false,
+            exclude = { ".git", "node_modules", "**/node_modules" },
+            git_untracked = false,
+            layout = function()
+              local width = math.min(27, math.max(18, math.floor(vim.o.columns / 4)))
+              return {
+                hidden = { "input", "preview" },
+                layout = { position = "left", width = width, height = 0, box = "vertical", border = "none",
+                  { win = "input", height = 1, border = "none" },
+                  { win = "list", border = "none" },
+                },
+              }
+            end,
+            win = {
+              list = { wo = { winbar = "%#SonderPanelHeading#  项目文件%=" }, keys = { ["/"] = "toggle_input" } },
+              input = { keys = { ["<Esc>"] = { "toggle_input", mode = { "i", "n" } } } },
+            },
+          },
         },
       },
       dashboard = {
         enabled = true,
         preset = {
-          header = "Sonder / Neovim",
+          header = "Sonder Neovim",
           keys = {
             { key = "f", desc = "查找项目文件", action = files },
+            { key = "w", desc = "打开项目工作台", action = function() require("sonder.workbench").open(project_dir()) end },
             { key = "g", desc = "搜索项目内容", action = grep },
             { key = "r", desc = "最近编辑", action = function() Snacks.picker.recent() end },
             { key = "?", desc = "查看快捷键", action = board },
@@ -118,6 +161,7 @@ return {
       { "<leader>?", board, desc = "快捷键看板" },
       { "<leader>fk", board, desc = "搜索快捷键" },
       { "<leader>e", function() Snacks.explorer({ cwd = project_dir() }) end, desc = "切换文件树" },
+      { "<leader>tw", function() require("sonder.workbench").toggle(project_dir()) end, desc = "切换项目工作台" },
       { "<leader>ff", files, desc = "查找项目文件" },
       { "<leader>fg", grep, desc = "搜索项目内容" },
       { "<leader>fb", function() Snacks.picker.buffers({ title = "缓冲区" }) end, desc = "查找缓冲区" },
@@ -142,8 +186,8 @@ return {
     "folke/which-key.nvim", event = "VeryLazy",
     opts = {
       preset = "modern", delay = 220,
-      win = { -- 面板固定在屏幕右侧（col/row 为负 = 距右/下缘 1 格；width 为屏宽比例），不遮挡下方代码区
-        col = -1, row = -1, width = 0.3,
+      win = { -- 右下角的帮助面板为中文描述留出宽度。
+        col = -1, row = -1, width = { min = 34, max = 50 },
         border = "rounded", padding = { 1, 2 }, wo = { winblend = 0 },
       },
       icons = { -- 有 Nerd Font 时按描述关键词自动上彩色图标；没有则降级为纯文字键名提示
@@ -320,23 +364,58 @@ return {
     },
   },
   {
-    -- 保留上游状态栏中的 Git、诊断和 LSP；文件名旁清楚区分已修改、只读及新建状态。
+    -- 文件标签和路径在上方。底部留给模式、Git、诊断和光标位置。
     "nvim-lualine/lualine.nvim", event = "VeryLazy",
-    opts = {
-      options = {
-        theme = "auto", globalstatus = true, icons_enabled = icons,
-        component_separators = "", section_separators = "",
-        disabled_filetypes = { statusline = { "snacks_dashboard" } },
-      },
-      sections = {
-        lualine_a = { "mode" }, lualine_b = { "branch", "diff" },
-        lualine_c = { { "filename", path = 1, symbols = { modified = "[+]", readonly = "[只读]", unnamed = "[无标题]", newfile = "[新建]" } } },
-        lualine_x = {
-          { "diagnostics", symbols = { error = "E:", warn = "W:", info = "I:", hint = "H:" } },
-          { "lsp_status", icon = "", symbols = { done = "" }, cond = function() return vim.o.columns >= 100 end },
+    opts = function()
+      local c = require("catppuccin.palettes").get_palette("macchiato")
+      local secondary = { fg = c.subtext0, bg = c.mantle }
+      local function editing_file()
+        return vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= ""
+      end
+      local path = { "filename", path = 1, file_status = false, color = secondary, cond = editing_file,
+        fmt = function(text) return (text:gsub("[/\\]", "  ›  ")) end }
+      return {
+        options = {
+          theme = "auto", globalstatus = true, icons_enabled = icons,
+          component_separators = "", section_separators = "",
+          disabled_filetypes = {
+            statusline = { "snacks_dashboard" },
+            winbar = { "snacks_dashboard", "snacks_picker_input", "snacks_picker_list", "aerial" },
+          },
         },
-        lualine_y = { "filetype" }, lualine_z = { "location" },
-      },
-    },
+        extensions = { "aerial" },
+        tabline = {
+          lualine_a = {
+            { "buffers", max_length = function() return math.floor(vim.o.columns * 0.8) end,
+              buffers_color = {
+                active = { fg = c.blue, bg = c.surface0, gui = "bold" },
+                inactive = { fg = c.subtext0, bg = c.crust },
+              },
+              symbols = { modified = " ●", alternate_file = "", directory = "" },
+            },
+          },
+        },
+        winbar = { lualine_c = { path } },
+        inactive_winbar = { lualine_c = { vim.deepcopy(path) } },
+        sections = {
+          lualine_a = { { "mode", color = { fg = c.blue, bg = c.mantle, gui = "bold" } } },
+          lualine_b = {
+            { function() return "项目文件" end, cond = function() return vim.bo.filetype == "snacks_picker_list" end,
+              color = secondary },
+          },
+          lualine_c = {
+            { "branch", color = secondary, cond = function() return vim.o.columns >= 96 end },
+            { "diff", cond = function() return vim.o.columns >= 120 end },
+          },
+          lualine_x = {
+            { "diagnostics", symbols = { error = "E:", warn = "W:", info = "I:", hint = "H:" } },
+            { "lsp_status", icon = "", symbols = { done = "" }, cond = function() return vim.o.columns >= 132 end },
+            { "filetype", color = secondary, cond = function() return vim.o.columns >= 100 and editing_file() end },
+          },
+          lualine_y = {},
+          lualine_z = { { "location", color = secondary, cond = editing_file } },
+        },
+      }
+    end,
   },
 }

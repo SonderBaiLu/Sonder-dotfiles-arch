@@ -98,7 +98,10 @@ function M.toggle(kind, cwd)
       enter = true,
       stack = false,
       width = pi_width,
-      height = function() return math.min(16, math.max(5, math.floor(vim.o.lines * 0.33))) end,
+      height = function()
+        if is_pi then return math.min(12, math.max(7, math.floor(vim.o.lines * 0.26))) end
+        return math.min(7, math.max(4, math.floor(vim.o.lines * 0.16)))
+      end,
       bo = { buflisted = false },
       wo = {
         winbar = "%#SonderPanelHeading#  " .. title .. "%=",

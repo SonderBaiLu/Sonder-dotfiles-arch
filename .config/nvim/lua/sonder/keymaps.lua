@@ -14,11 +14,44 @@ map("n", "<C-j>", "<C-w>j", { desc = "下窗口" })
 map("n", "<C-k>", "<C-w>k", { desc = "上窗口" })
 map("n", "<C-l>", "<C-w>l", { desc = "右窗口" })
 
+-- Alt 加方向键可以从编辑、Pi 和终端输入中直接切换窗口。
+map({ "n", "i", "t" }, "<M-Left>", "<cmd>wincmd h<CR>", { desc = "左窗口" })
+map({ "n", "i", "t" }, "<M-Down>", "<cmd>wincmd j<CR>", { desc = "下窗口" })
+map({ "n", "i", "t" }, "<M-Up>", "<cmd>wincmd k<CR>", { desc = "上窗口" })
+map({ "n", "i", "t" }, "<M-Right>", "<cmd>wincmd l<CR>", { desc = "右窗口" })
+
 -- 调整窗口大小
 map("n", "<C-Up>", "<cmd>resize +2<CR>", { desc = "增高" })
 map("n", "<C-Down>", "<cmd>resize -2<CR>", { desc = "降低" })
 map("n", "<C-Left>", "<cmd>vertical resize -2<CR>", { desc = "变窄" })
 map("n", "<C-Right>", "<cmd>vertical resize +2<CR>", { desc = "变宽" })
+map({ "n", "t" }, "<C-S-Up>", "<cmd>resize +2<CR>", { desc = "当前窗口增高" })
+map({ "n", "t" }, "<C-S-Down>", "<cmd>resize -2<CR>", { desc = "当前窗口降低" })
+map({ "n", "t" }, "<C-S-Left>", "<cmd>vertical resize -2<CR>", { desc = "当前窗口变窄" })
+map({ "n", "t" }, "<C-S-Right>", "<cmd>vertical resize +2<CR>", { desc = "当前窗口变宽" })
+
+local function restore_window_sizes()
+  local saved = vim.w.sonder_window_sizes
+  if not saved then return end
+  vim.w.sonder_window_sizes = nil
+  if vim.deep_equal(saved.layout, vim.fn.winlayout()) then vim.cmd(saved.command) end
+end
+
+map({ "n", "i", "t" }, "<F8>", function()
+  if vim.w.sonder_window_sizes then
+    restore_window_sizes()
+  elseif vim.api.nvim_win_get_config(0).relative == "" and vim.fn.winnr("$") > 1 then
+    vim.w.sonder_window_sizes = { layout = vim.fn.winlayout(), command = vim.fn.winrestcmd() }
+    vim.cmd("wincmd _")
+    vim.cmd("wincmd |")
+  end
+end, { desc = "放大当前窗口 / 恢复布局" })
+
+-- 离开放大的窗口前恢复尺寸，此时 winrestcmd 仍在原窗口里执行。
+vim.api.nvim_create_autocmd("WinLeave", {
+  group = vim.api.nvim_create_augroup("SonderWindowZoom", { clear = true }),
+  callback = restore_window_sizes,
+})
 
 -- 移动行（Alt+j/k）
 map("n", "<A-j>", "<cmd>m .+1<CR>==", { desc = "下移行" })

@@ -184,9 +184,25 @@ def check_terminals(editor, project):
     def send(window, text):
         editor.call('nvim_chan_send', window['job'], text + '\r')
 
+    def focus_with(key, target):
+        editor.keys(key)
+        wait_for(editor, f'{key} did not focus window {target}', lambda: editor.lua('return vim.api.nvim_get_current_win()') == target)
+
+    def size(window, axis):
+        return editor.call('nvim_win_get_' + axis, window)
+
     pi = show(' na', 'right')
     wait_for(editor, 'Pi test process did not get real terminal input/output', lambda: any('PI_TTY True True' in line for line in lines(pi)))
     wait_for(editor, 'Pi did not start in the spaced project path', lambda: any('PI_CWD_MATCH True' in line for line in lines(pi)))
+    wait_for(editor, 'Pi did not enter terminal input mode', lambda: editor.call('nvim_get_mode')['mode'] == 't')
+    pi_width = size(pi['win'], 'width')
+    editor.keys('<C-S-Right>')
+    wait_for(editor, 'could not widen Pi from terminal input mode', lambda: size(pi['win'], 'width') == pi_width + 2)
+    editor.keys('<C-S-Left>')
+    wait_for(editor, 'could not narrow Pi again', lambda: size(pi['win'], 'width') == pi_width)
+    focus_with('<M-Left>', source_win)
+    assert focused_source(), 'jumping from Pi moved the source cursor'
+    focus_with('<M-Right>', pi['win'])
     send(pi, 'pi-before-hide')
     wait_for(editor, 'Pi input did not reach the terminal process', lambda: any('PI_REPLY pi-before-hide' in line for line in lines(pi)))
     hide(' na', 'right', pi)
@@ -195,6 +211,32 @@ def check_terminals(editor, project):
     hide(' na', 'right', pi)
 
     shell = show(' nt', 'bottom')
+    shell_height = size(shell['win'], 'height')
+    assert 4 <= shell_height <= 7, f'bottom shell opened at {shell_height} rows'
+    wait_for(editor, 'shell did not enter terminal input mode', lambda: editor.call('nvim_get_mode')['mode'] == 't')
+    editor.keys('<C-S-Up>')
+    wait_for(editor, 'could not enlarge shell from terminal input mode', lambda: size(shell['win'], 'height') == shell_height + 2)
+    editor.keys('<C-S-Down>')
+    wait_for(editor, 'could not shrink shell again', lambda: size(shell['win'], 'height') == shell_height)
+    editor.keys('<F8>')
+    wait_for(editor, 'F8 did not enlarge the shell', lambda: size(shell['win'], 'height') > shell_height + 2)
+    editor.keys('<F8>')
+    wait_for(editor, 'second F8 did not restore the shell height', lambda: size(shell['win'], 'height') == shell_height)
+    editor.keys('<F8>')
+    wait_for(editor, 'F8 did not enlarge the shell again', lambda: size(shell['win'], 'height') > shell_height + 2)
+    focus_with('<M-Up>', source_win)
+    assert size(shell['win'], 'height') == shell_height, 'jumping from the zoomed shell did not restore the layout'
+    assert focused_source(), 'jumping from the shell moved the source cursor'
+    pi = resume(' na', 'right', pi)
+    focus_with('<M-Left>', source_win)
+    edit_height = size(source_win, 'height')
+    edit_width = size(source_win, 'width')
+    editor.keys('<F8>')
+    wait_for(editor, 'F8 did not enlarge the editor in both directions', lambda: size(source_win, 'height') > edit_height and size(source_win, 'width') > edit_width)
+    editor.keys('<F8>')
+    wait_for(editor, 'F8 did not restore editor dimensions', lambda: size(source_win, 'height') == edit_height and size(source_win, 'width') == edit_width)
+    hide(' na', 'right', pi)
+    focus_with('<M-Down>', shell['win'])
     shell_option = editor.lua('return vim.o.shell').lower()
     if 'powershell' in shell_option or 'pwsh' in shell_option:
         pwd = '(Get-Location).Path'
@@ -213,6 +255,7 @@ def check_terminals(editor, project):
     hide(' nt', 'bottom', shell)
     assert focused_source(), 'the terminal toggles changed the source location'
     print('Docked PTY: right Pi and bottom shell retained jobs, output, working directory and code focus', flush=True)
+    print('Window shortcuts: navigated from terminal input, resized both axes, and zoomed and restored the compact shell', flush=True)
 
 
 def check_sql(editor):

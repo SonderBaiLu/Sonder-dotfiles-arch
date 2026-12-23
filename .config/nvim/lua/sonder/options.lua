@@ -11,6 +11,9 @@ opt.relativenumber = false
 -- 交互
 opt.mouse = "a"
 opt.showmode = false -- 状态栏插件会显示模式
+-- 长查询结果路径等提示不阻塞下一次操作，消息仍可通过 :messages 查看。
+opt.messagesopt:append("wait:0")
+opt.messagesopt:remove("hit-enter")
 -- 有系统剪贴板提供程序时才共享寄存器，纯 SSH / 无桌面环境仍可正常复制粘贴。
 if vim.fn.has("clipboard") == 1 then opt.clipboard = "unnamedplus" end
 opt.termguicolors = true

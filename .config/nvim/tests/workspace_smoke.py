@@ -260,6 +260,24 @@ def check_sql(editor):
     print('SQLite: Space db opened the drawer, and Space Shift+S returned both rows', flush=True)
 
 
+def check_explorer_from_query(editor, project):
+    editor.lua("""
+      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == 'sql' then
+          vim.api.nvim_set_current_win(win)
+          break
+        end
+      end
+    """)
+    editor.keys(' e')
+    cwd = wait_for(editor, 'could not switch from the SQL query to the project tree', lambda: editor.lua("""
+      local explorer = Snacks.picker.get({ source = 'explorer' })[1]
+      return explorer and explorer:cwd()
+    """))
+    assert normalized_path(cwd) == normalized_path(str(project)), f'explorer opened in {cwd}'
+    print('Narrow workbench: switched from SQL to the original project without dismissing a prompt', flush=True)
+
+
 def prepare_environment(root, project, database, args):
     env = os.environ.copy()
     app = args.appname
@@ -318,7 +336,9 @@ def run(args):
             editor.call('nvim_ui_attach', WIDTH, HEIGHT, {'ext_linegrid': True, 'rgb': True})
             wait_for(editor, 'source did not open in the real configuration', lambda: editor.lua('return vim.bo.filetype') == 'text')
             check_terminals(editor, project)
+            editor.call('nvim_ui_try_resize', 86, HEIGHT)
             check_sql(editor)
+            check_explorer_from_query(editor, project)
         finally:
             editor.close()
 

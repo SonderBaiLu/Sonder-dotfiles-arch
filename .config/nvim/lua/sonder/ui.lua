@@ -33,9 +33,29 @@ end
 
 -- 用当前文件查找项目根目录；独立文件使用其所在目录，空缓冲区从当前工作目录开始。
 local function project_dir()
+  if vim.b.sonder_dock_cwd then return vim.b.sonder_dock_cwd end
   local file = vim.api.nvim_buf_get_name(0)
-  local dir = vim.bo.buftype == "" and file ~= "" and vim.fs.dirname(file) or vim.fn.getcwd()
-  return vim.fs.root(dir, { ".git" }) or dir
+  local dir = vim.bo.buftype == "" and file ~= "" and vim.fs.dirname(file) or nil
+  if vim.b.dbui_db_key_name or vim.bo.filetype == "dbui" or vim.bo.filetype == "dbout" then
+    local source = vim.t.sonder_database_source or vim.fn.bufnr("#")
+    dir = nil
+    if source > 0 and vim.api.nvim_buf_is_valid(source) and vim.bo[source].buftype == ""
+        and not vim.b[source].dbui_db_key_name then
+      local name = vim.api.nvim_buf_get_name(source)
+      if name ~= "" then dir = vim.fs.dirname(name) end
+    end
+  end
+  dir = dir or vim.fn.getcwd()
+  return vim.fs.root(dir, { ".git" })
+    or vim.fs.root(dir, { "Cargo.toml", "package.json", "pyproject.toml", "go.mod" }) or dir
+end
+
+local function pi() require("sonder.docks").toggle("pi", project_dir()) end
+local function shell() require("sonder.docks").toggle("shell", project_dir()) end
+local function database() require("sonder.docks").database() end
+local function explorer(cwd)
+  require("sonder.docks").close_database()
+  return Snacks.explorer({ cwd = cwd })
 end
 
 local function files()
@@ -47,7 +67,7 @@ local function files()
   if vim.fs.root(cwd, ".git") then
     return Snacks.picker.git_files({ cwd = cwd, untracked = true, title = "项目文件" })
   end
-  return Snacks.explorer({ cwd = cwd })
+  return explorer(cwd)
 end
 
 local function grep()
@@ -148,6 +168,9 @@ return {
           keys = {
             { key = "f", desc = "查找项目文件", action = files },
             { key = "w", desc = "打开项目工作台", action = function() require("sonder.workbench").open(project_dir()) end },
+            { key = "a", desc = "打开 Pi 对话", action = pi },
+            { key = "d", desc = "数据库查询", action = database },
+            { key = "t", desc = "打开底部终端", action = shell },
             { key = "g", desc = "搜索项目内容", action = grep },
             { key = "r", desc = "最近编辑", action = function() Snacks.picker.recent() end },
             { key = "?", desc = "查看快捷键", action = board },
@@ -160,7 +183,7 @@ return {
       -- 沿用上游空格键序列，增加可按中文描述或键名过滤的快捷键看板。
       { "<leader>?", board, desc = "快捷键看板" },
       { "<leader>fk", board, desc = "搜索快捷键" },
-      { "<leader>e", function() Snacks.explorer({ cwd = project_dir() }) end, desc = "切换文件树" },
+      { "<leader>e", function() explorer(project_dir()) end, desc = "切换文件树" },
       { "<leader>tw", function() require("sonder.workbench").toggle(project_dir()) end, desc = "切换项目工作台" },
       { "<leader>ff", files, desc = "查找项目文件" },
       { "<leader>fg", grep, desc = "搜索项目内容" },
@@ -177,7 +200,8 @@ return {
         if vim.fn.executable("lazygit") == 1 then Snacks.lazygit({ cwd = project_dir() })
         else Snacks.picker.git_status({ cwd = project_dir() }) end
       end, desc = "打开 Git 面板" },
-      { "<leader>nt", function() Snacks.terminal() end, desc = "切换终端" },
+      { "<leader>na", pi, desc = "切换 Pi 对话" },
+      { "<leader>nt", shell, desc = "切换底部终端" },
       { "<leader>nh", function() Snacks.notifier.show_history() end, desc = "查看通知历史" },
     },
   },
@@ -278,9 +302,9 @@ return {
       },
       spec = {
         { "<leader>b", group = "缓冲区" }, { "<leader>c", group = "代码" },
-        { "<leader>d", group = "诊断" }, { "<leader>f", group = "查找" },
+        { "<leader>d", group = "诊断与数据库" }, { "<leader>f", group = "查找" },
         { "<leader>g", group = "Git" }, { "<leader>h", group = "改动块" },
-        { "<leader>n", group = "终端与通知" }, { "<leader>t", group = "切换" },
+        { "<leader>n", group = "对话、终端与通知" }, { "<leader>t", group = "切换" },
         { "<leader>r", group = "重命名" }, { "<leader>p", group = "网页预览" },
         { "<leader>z", group = "代码折叠" }, -- 暂停在空格 z 可查看折叠和展开操作。
         -- Neovim 内置键位的中文描述（纯显示覆盖，不改变按键行为）：
@@ -380,19 +404,24 @@ return {
           component_separators = "", section_separators = "",
           disabled_filetypes = {
             statusline = { "snacks_dashboard" },
-            winbar = { "snacks_dashboard", "snacks_picker_input", "snacks_picker_list", "aerial" },
+            winbar = { "snacks_dashboard", "snacks_picker_input", "snacks_picker_list", "snacks_terminal", "aerial", "dbui", "dbout" },
           },
         },
         extensions = { "aerial" },
         tabline = {
           lualine_a = {
-            { "buffers", max_length = function() return math.floor(vim.o.columns * 0.8) end,
+            { "buffers", max_length = function() return math.floor(vim.o.columns * 0.72) end,
               buffers_color = {
                 active = { fg = c.blue, bg = c.surface0, gui = "bold" },
                 inactive = { fg = c.subtext0, bg = c.crust },
               },
               symbols = { modified = " ●", alternate_file = "", directory = "" },
             },
+          },
+          lualine_z = {
+            { function() return "Pi" end, on_click = pi, color = secondary },
+            { function() return "SQL" end, on_click = database, color = secondary },
+            { function() return "终端" end, on_click = shell, color = secondary },
           },
         },
         winbar = { lualine_c = { path } },

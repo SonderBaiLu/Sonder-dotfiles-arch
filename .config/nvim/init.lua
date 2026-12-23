@@ -52,7 +52,7 @@ vim.opt.rtp:prepend(lazypath)
 
 -- 按职责装配，各个模块也负责声明自己的按键与中文说明。
 local specs = {}
-for _, module in ipairs({ "languages", "syntax", "editing", "preview", "ui", "workflow" }) do
+for _, module in ipairs({ "languages", "syntax", "editing", "preview", "ui", "workflow", "database" }) do
   vim.list_extend(specs, require("sonder." .. module))
 end
 require("lazy").setup(specs, {

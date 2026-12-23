@@ -84,6 +84,8 @@ fcitx5-remote -n   # 在中文模式下确认输出为 rime
 | 空格 z M / 空格 z R | 折叠 / 展开当前窗口里的全部代码块（M、R 为大写） |
 | 空格 e / 空格 f f / 空格 f g | 文件树 / 项目文件 / 项目全文搜索 |
 | 空格 t w | 切换工作台。120 列起可同时显示文件树和代码大纲 |
+| 空格 n a / 空格 n t | 切换 Pi 对话 / 底部终端 |
+| 空格 d b / 空格 Shift+S | 切换数据库侧栏 / 在查询缓冲区运行 SQL |
 | 空格 c o | 打开右侧代码大纲，Enter 跳到符号，q 关闭 |
 | 空格 t m | 切换当前 Markdown 的渲染，插入模式显示源码 |
 | 空格 f b / 空格 f o / 空格 f r | 缓冲区 / 最近文件 / 上次搜索 |
@@ -102,6 +104,20 @@ fcitx5-remote -n   # 在中文模式下确认输出为 rime
 ## Macchiato 工作台
 
 顶部显示打开的文件标签与当前文件路径。工作台左侧是项目文件，右侧是代码大纲。文件树内按 `/` 打开过滤，按 `Esc` 收起，按 `H` 切换隐藏文件，按 `I` 切换被忽略的文件。文件快开从顶部展开。
+
+顶部的 **Pi**、**SQL** 和 **终端** 可以点击。空白启动页也提供这些入口。项目文件和数据库共享左侧，代码大纲和 Pi 共享右侧。
+
+### Pi 和终端
+
+安装 Pi 并让启动入口出现在 `PATH`，可用 `pi --version` 检查。打开的 Pi 会话从当前项目根目录启动。较窄的窗口把 Pi 放到底部，便于让对话占用更多列。首次登录和模型选择在 Pi 内完成。 [Pi 安装说明](https://github.com/earendil-works/pi)
+
+底部终端使用 Windows PowerShell 或 Linux 配置的 Shell，运行在当前 Alacritty 里的 Neovim 分屏中。收起面板后再次打开可以继续当前项目里的会话。在 Pi 或终端中按 `Ctrl+\`、`Ctrl+n` 回到普通模式，再发工作台快捷键。普通模式可用 `Ctrl+w` 加方向键在代码和面板之间切换。
+
+### SQL 编辑和结果
+
+按 `空格 d b` 打开数据库树，用 `A` 添加连接，用 `Enter` 展开数据库、表和保存的查询。进入查询缓冲区后，`空格 Shift+S` 执行整个缓冲区或选中的 SQL，结果显示在分屏中。保存查询文件只写文件。
+
+SQLite 需要 `sqlite3` 在 `PATH`。本机文件连接例如 `sqlite:C:/Work/demo.sqlite3` 或 `sqlite:/home/me/demo.sqlite3`。PostgreSQL、MySQL 等使用各自的客户端，例如 `psql` 或 `mysql`。数据库连接、保存的查询和插件配置存放在 Neovim 数据目录的 `sonder-dbui` 下。会话连接也可通过启动环境的 `DBUI_URL`、`DBUI_NAME` 提供。 [数据库连接文档](https://github.com/kristijanhusak/vim-dadbod-ui/blob/master/doc/dadbod-ui.txt)
 
 专属窗口使用 **JetBrainsMono Nerd Font Mono**，字号 12.5 pt，增加少量行距。文件树按扩展名显示图标，补全列表用图标区分方法、变量等候选类型。其他终端中直接运行 `nvim` 时，在该终端的字体设置选同一字体。临时使用普通字体时，设 `SONDER_NERD_FONT=0` 后重新启动。编辑区默认使用 Macchiato 实色。环境变量 `SONDER_GLASS=1` 可让编辑区沿用终端底色，终端窗口本身的不透明度由 Alacritty 控制。
 

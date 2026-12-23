@@ -3,8 +3,8 @@ local M = {}
 
 local function is_editor(win)
   if win == 0 or not api.nvim_win_is_valid(win) or api.nvim_win_get_config(win).relative ~= "" then return false end
-  local ft = vim.bo[api.nvim_win_get_buf(win)].filetype
-  return ft ~= "aerial" and ft ~= "snacks_picker_list" and ft ~= "snacks_picker_input"
+  local buffer = vim.bo[api.nvim_win_get_buf(win)]
+  return buffer.buftype == "" or buffer.filetype == "snacks_dashboard"
 end
 
 -- 状态取自当前标签页。用户单独开关面板后，工作台仍会复用已有窗口。
@@ -48,6 +48,9 @@ end
 
 local function outline_plugin(win)
   if vim.o.columns < 120 then return end
+  for _, other in ipairs(api.nvim_tabpage_list_wins(0)) do
+    if vim.b[api.nvim_win_get_buf(other)].sonder_dock == "pi" then return end
+  end
   local buf = api.nvim_win_get_buf(win)
   if vim.bo[buf].buftype ~= "" or vim.bo[buf].filetype == "" or api.nvim_buf_get_name(buf) == ""
       or vim.b[buf].snacks_bigfile then return end
@@ -61,7 +64,10 @@ local function outline_plugin(win)
 end
 
 local function show(layout, cwd, aerial)
-  if not layout.explorer then Snacks.explorer({ cwd = cwd, focus = false }) end
+  if not layout.explorer then
+    require("sonder.docks").close_database()
+    Snacks.explorer({ cwd = cwd, focus = false })
+  end
   if not aerial then return end
   if not layout.outline then
     aerial.open({ direction = "right", focus = false })

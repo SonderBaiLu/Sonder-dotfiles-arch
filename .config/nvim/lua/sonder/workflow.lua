@@ -5,7 +5,10 @@ return {
     version = "4.*",
     cmd = { "AerialOpen", "AerialToggle" },
     keys = {
-      { "<leader>co", "<cmd>AerialToggle right<CR>", desc = "切换代码大纲" },
+      { "<leader>co", function()
+        require("sonder.docks").close_right_pi()
+        vim.cmd.AerialToggle("right")
+      end, desc = "切换代码大纲" },
     },
     opts = {
       -- Vue 的语言服务能提供模板和 script setup 内的符号。

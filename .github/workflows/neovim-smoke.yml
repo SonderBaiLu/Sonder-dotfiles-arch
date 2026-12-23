@@ -1,0 +1,49 @@
+name: Neovim workspace smoke test
+
+on:
+  push:
+    paths:
+      - ".config/nvim/**"
+      - ".github/workflows/neovim-smoke.yml"
+  pull_request:
+    paths:
+      - ".config/nvim/**"
+      - ".github/workflows/neovim-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Neovim 0.12.6
+        run: |
+          archive="$RUNNER_TEMP/nvim-linux-x86_64.tar.gz"
+          curl --fail --show-error --location --retry 3 \
+            --output "$archive" \
+            https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz
+          printf '%s  %s\n' '474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87' "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          printf '%s\n' "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Install smoke test dependencies
+        run: |
+          if ! command -v sqlite3 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes sqlite3
+          fi
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: msgpack==1.1.2
+
+      - name: Exercise docked terminals and SQLite
+        run: python3 .config/nvim/tests/workspace_smoke.py --bootstrap
